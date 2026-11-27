@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Matematika SMA - 30 Soal Interaktif</title>
+    <!-- MathJax untuk merender rumus matematika dengan rapi -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #64748b; margin-top: 0; margin-bottom: 25px; }
+        
+        /* Identitas Siswa */
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 25px; }
+        .student-info input, .student-info select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+        .student-info label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 14px; }
+
+        /* Kartu Soal */
+        .question-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fff; transition: 0.2s; }
+        .question-card:hover { border-color: #93c5fd; }
+        .q-number { font-weight: bold; color: var(--primary); margin-bottom: 8px; display: inline-block; background: #dbeafe; padding: 3px 10px; border-radius: 20px; font-size: 13px; }
+        .q-text { font-size: 16px; line-height: 1.6; margin-bottom: 15px; font-weight: 500; }
+        
+        /* Pilihan Jawaban */
+        .options { display: flex; gap: 15px; }
+        .option-label { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .option-label:hover { background: #f8fafc; }
+        input[type="radio"] { display: none; }
+        input[type="radio"]:checked + .option-label.true-opt { background: #dcfce7; border-color: var(--success); color: var(--success); }
+        input[type="radio"]:checked + .option-label.false-opt { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
+
+        /* Pembahasan (Muncul setelah submit) */
+        .explanation { display: none; margin-top: 15px; padding: 15px; border-radius: 6px; font-size: 14px; line-height: 1.5; }
+        .exp-correct { background: #dcfce7; border-left: 5px solid var(--success); color: #14532d; }
+        .exp-wrong { background: #fee2e2; border-left: 5px solid var(--danger); color: #7f1d1d; }
+
+        /* Tombol & Hasil */
+        .btn-submit { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-submit:hover { background: var(--primary-dark); }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+        
+        #result-box { display: none; text-align: center; padding: 25px; background: #eff6ff; border: 2px solid var(--primary); border-radius: 10px; margin-bottom: 25px; }
+        .score-big { font-size: 48px; font-weight: bold; color: var(--primary); margin: 10px 0; }
+        .status-email { font-size: 14px; font-weight: 600; padding: 8px 15px; border-radius: 20px; display: inline-block; margin-top: 10px; }
+
+        @media (max-width: 600px) {
+            .student-info { grid-template-columns: 1fr; }
+            .options { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Asesmen Matematika SMA</h1>
+    <p class="subtitle">Evaluasi Komprehensif (Aljabar, Fungsi, Trigonometri, Kalkulus & Statistika) — 30 Soal Benar/Salah</p>
+
+    <!-- Kotak Skor Akhir -->
+    <div id="result-box">
+        <h2>Hasil Asesmen Anda</h2>
+        <div class="score-big" id="score-display">0 / 100</div>
+        <p id="detail-display"></p>
+        <div id="email-status" class="status-email" style="background: #fef08a; color: #854d0e;">Sedang mengirim hasil ke email guru...</div>
+    </div>
+
+    <!-- Form Identitas -->
+    <div class="student-info" id="identity-section">
+        <div>
+            <label for="nama">Nama Lengkap Siswa *</label>
+            <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
+        </div>
+        <div>
+            <label for="kelas">Kelas *</label>
+            <select id="kelas" required>
+                <option value="">-- Pilih Kelas --</option>
+                <option value="X SMA">Kelas X SMA</option>
+                <option value="XI SMA">Kelas XI SMA</option>
+                <option value="XII SMA">Kelas XII SMA</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Wadah 30 Soal -->
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="submit" class="btn-submit" id="submit-btn">Kumpulkan Jawaban & Kirim ke Guru</button>
+    </form>
+</div>
+
+<script>
+    // =========================================================================
+    // PENGATURAN EMAIL GURU (GANTI DENGAN ALAMAT EMAIL ANDA SENDIRI)
+    // =========================================================================
+    const EMAIL_GURU = "ganti.email.anda@gmail.com"; 
+
+    // =========================================================================
+    // DATABASE 30 SOAL MATEMATIKA SMA (BENAR / SALAH + PEMBAHASAN)
+    // =========================================================================
+    const soalData = [
+        {
+            q: "Nilai dari \(2^3 \\times 2^4\) sama dengan \(2^{12}\).",
+            ans: false,
+            exp: "<b>Salah.</b> Berdasarkan sifat eksponen \(a^m \\times a^n = a^{m+n}\), maka \(2^3 \\times 2^4 = 2^{3+4} = 2^7 = 128\), bukan \(2^{12}\)."
+        },
+        {
+            q: "Jika \(\\log_2(x) = 5\), maka nilai \(x\) adalah \(32\).",
+            ans: true,
+            exp: "<b>Benar.</b> Definisi logaritma \(\\log_a(b) = c \\iff a^c = b\). Maka \(x = 2^5 = 32\)."
+        },
+        {
+            q: "Persamaan kuadrat \(x^2 - 6x + 9 = 0\) memiliki dua akar real yang berbeda.",
+            ans: false,
+            exp: "<b>Salah.</b> Diskriminan \(D = b^2 - 4ac = (-6)^2 - 4(1)(9) = 36 - 36 = 0\). Karena \(D = 0\), persamaan ini memiliki dua akar real yang kembar (sama), yaitu \(x = 3\)."
+        },
+        {
+            q: "Jika \(f(x) = 3x - 4\) dan \(g(x) = x + 2\), maka fungsi komposisi \((f \\circ g)(x) = 3x + 2\).",
+            ans: true,
+            exp: "<b>Benar.</b> \((f \\circ g)(x) = f(g(x)) = 3(x + 2) - 4 = 3x + 6 - 4 = 3x + 2\)."
+        },
+        {
+            q: "Invers dari fungsi \(f(x) = \\frac{2x + 1}{x - 3}\) (dengan \(x \\neq 3\)) adalah \(f^{-1}(x) = \\frac{3x + 1}{x - 2}\).",
+            ans: true,
+            exp: "<b>Benar.</b> Dengan rumus cepat invers fungsi rasional \(f(x) = \\frac{ax+b}{cx+d} \\rightarrow f^{-1}(x) = \\frac{-dx+b}{cx-a}\), posisi \(2\) dan \(-3\) bertukar tanda dan tempat menjadi \(\\frac{3x+1}{x-2}\)."
+        },
+        {
+            q: "Dalam segitiga siku-siku, jika \(\\sin \\alpha = \\frac{3}{5}\) dan \(\\alpha\) sudut lancip, maka nilai \(\\tan \\alpha = \\frac{4}{3}\\).",
+            ans: false,
+            exp: "<b>Salah.</b> Dengan tripel Pythagoras \((3, 4, 5)\), sisi depan \(= 3\), sisi miring \(= 5\), dan sisi samping \(= 4\). Maka \(\\tan \\alpha = \\frac{\\text{depan}}{\\text{samping}} = \\frac{3}{4}\\)."
+        },
+        {
+            q: "Nilai dari \(\\sin 150^\\circ + \\cos 120^\\circ\) adalah \(0\).",
+            ans: true,
+            exp: "<b>Benar.</b> \(\\sin 150^\\circ = \\sin(180^\\circ - 30^\\circ) = \\frac{1}{2}\) (Kuadran II positif). \(\\cos 120^\\circ = \\cos(180^\\circ - 60^\\circ) = -\\frac{1}{2}\) (Kuadran II negatif). Jadi \(\\frac{1}{2} + (-\\frac{1}{2}) = 0\)."
+        },
+        {
+            q: "Identitas trigonometri \(\\sin^2 x - \\cos^2 x = 1\) berlaku untuk semua sudut \(x\).",
+            ans: false,
+            exp: "<b>Salah.</b> Identitas Pythagoras trigonometri yang benar adalah \(\\sin^2 x + \\cos^2 x = 1\) (menggunakan tanda tambah, bukan kurang)."
+        },
+        {
+            q: "Suku ke-10 dari barisan aritmetika \(4, 7, 10, 13, \\dots\) adalah \(31\).",
+            ans: true,
+            exp: "<b>Benar.</b> Diketahui \(a = 4\) dan beda \(b = 3\). Rumus \(U_{10} = a + 9b = 4 + 9(3) = 4 + 27 = 31\)."
+        },
+        {
+            q: "Jumlah deret geometri tak hingga \(12 + 6 + 3 + \\frac{3}{2} + \\dots\) adalah \(24\).",
+            ans: true,
+            exp: "<b>Benar.</b> Diketahui \(a = 12\) dan rasio \(r = \\frac{1}{2}\). Rumus \(S_\\infty = \\frac{a}{1 - r} = \\frac{12}{1 - 0.5} = \\frac{12}{0.5} = 24\)."
+        },
+        {
+            q: "Determinan dari matriks \(A = \\begin{pmatrix} 4 & 2 \\\\ 5 & 3 \\end{pmatrix}\) adalah \(22\).",
+            ans: false,
+            exp: "<b>Salah.</b> Rumus determinan matriks \(2\\times 2\) adalah \(ad - bc = (4)(3) - (2)(5) = 12 - 10 = 2\)."
+        },
+        {
+            q: "Sebuah matriks persegi tidak memiliki invers jika nilai determinannya sama dengan nol (matriks singular).",
+            ans: true,
+            exp: "<b>Benar.</b> Karena rumus invers matriks melibatkan pembagian dengan determinan (\(\\frac{1}{\\det(A)}\\)), maka jika \(\\det(A) = 0\), matriks tersebut tidak memiliki invers."
+        },
+        {
+            q: "Bayangan titik \(P(2, -5)\) jika dicerminkan terhadap sumbu-X adalah \(P'(-2, -5)\).",
+            ans: false,
+            exp: "<b>Salah.</b> Pencerminan terhadap sumbu-X mengubah tanda koordinat \(y\) menjadi \(-y\). Seharusnya \(P'(2, 5)\)."
+        },
+        {
+            q: "Bayangan titik \(A(3, 4)\) setelah ditranslasikan oleh \(T = \\begin{pmatrix} -2 \\\\ 5 \\end{pmatrix}\) adalah \(A'(1, 9)\).",
+            ans: true,
+            exp: "<b>Benar.</b> Translasi tinggal menjumlahkan koordinat: \(x' = 3 + (-2) = 1\) dan \(y' = 4 + 5 = 9\)."
+        },
+        {
+            q: "Nilai dari \(\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}\) adalah \(4\).",
+            ans: true,
+            exp: "<b>Benar.</b> Faktorkan pembilang: \(\\lim_{x \\to 2} \\frac{(x - 2)(x + 2)}{x - 2} = \\lim_{x \\to 2} (x + 2) = 2 + 2 = 4\)."
+        },
+        {
+            q: "Nilai dari \(\\lim_{x \\to \\infty} \\frac{4x^2 + 3x - 1}{2x^2 - 5x + 7}\) adalah \(0\).",
+            ans: false,
+            exp: "<b>Salah.</b> Karena pangkat tertinggi pembilang dan penyebut sama (sama-sama \(x^2\)), nilai limit tak hingganya adalah perbandingan koefisien pangkat tertinggi: \(\\frac{4}{2} = 2\)."
+        },
+        {
+            q: "Turunan pertama dari fungsi \(f(x) = 4x^3 - 5x^2 + 7x - 9\) adalah \(f'(x) = 12x^2 - 10x + 7\).",
+            ans: true,
+            exp: "<b>Benar.</b> Dengan aturan pangkat \(\\frac{d}{dx}(ax^n) = n\\cdot ax^{n-1}\), diperoleh \(12x^2 - 10x + 7\) (turunan konstanta \(-9\) adalah \(0\))."
+        },
+        {
+            q: "Jika kurva \(f(x) = x^2 - 4x + 3\) memiliki titik stasioner, maka titik stasioner tersebut terjadi pada \(x = 2\).",
+            ans: true,
+            exp: "<b>Benar.</b> Syarat stasioner adalah \(f'(x) = 0 \\implies 2x - 4 = 0 \\implies 2x = 4 \\implies x = 2\)."
+        },
+        {
+            q: "Hasil dari integral tak tentu \(\\int (6x^2 + 4x) \\, dx\) adalah \(2x^3 + 2x^2 + C\).",
+            ans: true,
+            exp: "<b>Benar.</b> \(\\int 6x^2 \\, dx = \\frac{6}{3}x^3 = 2x^3\) dan \(\\int 4x \\, dx = \\frac{4}{2}x^2 = 2x^2\), ditambah konstanta \(C\)."
+        },
+        {
+            q: "Nilai dari integral tentu \(\\int_{1}^{3} 2x \\, dx\) adalah \(9\).",
+            ans: false,
+            exp: "<b>Salah.</b> \(\\int_{1}^{3} 2x \\, dx = [x^2]_{1}^{3} = 3^2 - 1^2 = 9 - 1 = 8\)."
+        },
+        {
+            q: "Persamaan lingkaran yang berpusat di titik \((0, 0)\) dan berjari-jari \(5\) adalah \(x^2 + y^2 = 5\).",
+            ans: false,
+            exp: "<b>Salah.</b> Persamaan lingkaran pusat \((0,0)\) adalah \(x^2 + y^2 = r^2\). Jika \(r = 5\), maka \(x^2 + y^2 = 5^2 = 25\)."
+        },
+        {
+            q: "Sisa pembagian polinomial \(P(x) = x^3 - 2x^2 + 3x - 4\) oleh \((x - 1)\) adalah \(-2\).",
+            ans: true,
+            exp: "<b>Benar.</b> Berdasarkan Teorema Sisa, sisa pembagian oleh \((x - 1)\) adalah \(P(1) = (1)^3 - 2(1)^2 + 3(1) - 4 = 1 - 2 + 3 - 4 = -2\)."
+        },
+        {
+            q: "Banyaknya susunan kata yang dapat dibentuk dari kata 'MATEMATIKA' menggunakan aturan permutasi unsur yang sama adalah \(\\frac{10!}{2! \\cdot 3! \\cdot 2!}\\).",
+            ans: true,
+            exp: "<b>Benar.</b> Total huruf \(= 10\). Huruf yang berulang: M (2), A (3), T (2). Maka banyak permutasinya adalah \(\\frac{10!}{2! \\cdot 3! \\cdot 2!}\\)."
+        },
+        {
+            q: "Dari 8 orang calon pengurus OSIS, akan dipilih 3 orang untuk menjadi Ketua, Sekretaris, dan Bendahara. Banyak cara pemilihan tersebut dapat dihitung menggunakan kombinasi \(C(8, 3)\).",
+            ans: false,
+            exp: "<b>Salah.</b> Karena jabatan dibedakan (Ketua, Sekretaris, Bendahara memperhatikan urutan), maka harus menggunakan Permutasi \(P(8, 3) = 336\) cara, bukan Kombinasi."
+        },
+        {
+            q: "Pada pelemparan dua buah dadu secara bersamaan satu kali, peluang munculnya mata dadu berjumlah 7 adalah \(\\frac{1}{6}\\).",
+            ans: true,
+            exp: "<b>Benar.</b> Ruang sampel \(n(S) = 36\). Kejadian jumlah 7 ada 6 pasang: \((1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\). Peluangnya \(P = \\frac{6}{36} = \\frac{1}{6}\\)."
+        },
+        {
+            q: "Nilai median dari data tunggal: \(7, 5, 8, 6, 9, 5, 10\) adalah \(6\).",
+            ans: false,
+            exp: "<b>Salah.</b> Data harus diurutkan terlebih dahulu: \(5, 5, 6, 7, 8, 9, 10\). Nilai tengah (data ke-4 dari 7 data) adalah \(7\)."
+        },
+        {
+            q: "Jika semua nilai dalam suatu data statistika ditambah dengan \(5\), maka nilai rata-rata (mean) akan bertambah \(5\), sedangkan nilai simpangan baku (standar deviasi) tetap sama.",
+            ans: true,
+            exp: "<b>Benar.</b> Operasi penjumlahan/pengurangan mengubah ukuran pemusatan (mean, median, modus), tetapi tidak mengubah ukuran penyebaran (jangkauan, varians, simpangan baku)."
+        },
+        {
+            q: "Dalam sebuah kubus \(ABCD.EFGH\) dengan panjang rusuk \(6\\text{ cm}\), jarak dari titik \(A\) ke titik \(G\) (diagonal ruang) adalah \(6\\sqrt{2}\\text{ cm}\\).",
+            ans: false,
+            exp: "<b>Salah.</b> \(6\\sqrt{2}\\text{ cm}\) adalah panjang diagonal bidang (seperti \(AC\)). Panjang diagonal ruang kubus (\(AG\)) adalah \(r\\sqrt{3} = 6\\sqrt{3}\\text{ cm}\)."
+        },
+        {
+            q: "Diketahui vektor \(\\vec{a} = 2\\hat{i} - 3\\hat{j} + 6\\hat{k}\). Panjang vektor \(\\vec{a}\) adalah \(7\).",
+            ans: true,
+            exp: "<b>Benar.</b> \(|\\vec{a}| = \\sqrt{2^2 + (-3)^2 + 6^2} = \\sqrt{4 + 9 + 36} = \\sqrt{49} = 7\)."
+        },
+        {
+            q: "Dua vektor \(\\vec{u}\) dan \(\\vec{v}\) dikatakan saling tegak lurus (ortogonal) jika hasil perkalian titik (dot product) keduanya \(\\vec{u} \\cdot \\vec{v} = 0\).",
+            ans: true,
+            exp: "<b>Benar.</b> Karena \(\\vec{u} \\cdot \\vec{v} = |\\vec{u}||\\vec{v}|\\cos 90^\\circ\), dan \(\\cos 90^\\circ = 0\), maka hasil dot product dua vektor tegak lurus selalu \(0\)."
+        }
+    ];
+
+    // =========================================================================
+    // MERENDER SOAL KE HALAMAN WEB
+    // =========================================================================
+    const container = document.getElementById('questions-container');
+    soalData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+            <span class="q-number">Soal ${index + 1} dari ${soalData.length}</span>
+            <div class="q-text">${item.q}</div>
+            <div class="options">
+                <input type="radio" name="q${index}" id="q${index}_true" value="true" required>
+                <label for="q${index}_true" class="option-label true-opt">BENAR</label>
+                
+                <input type="radio" name="q${index}" id="q${index}_false" value="false" required>
+                <label for="q${index}_false" class="option-label false-opt">SALAH</label>
+            </div>
+            <div class="explanation" id="exp_${index}">${item.exp}</div>
+        `;
+        container.appendChild(card);
+    });
+
+    // =========================================================================
+    // LOGIKA PENILAIAN & PENGIRIMAN EMAIL OTOMATIS
+    // =========================================================================
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const nama = document.getElementById('nama').value.trim();
+        const kelas = document.getElementById('kelas').value;
+
+        if (!nama || !kelas) {
+            alert("Harap isi Nama Lengkap dan Kelas terlebih dahulu!");
+            return;
+        }
+
+        let benar = 0;
+        let salah = 0;
+        let rincianJawaban = "";
+
+        soalData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userVal = (selected.value === "true");
+            const expBox = document.getElementById(`exp_${index}`);
+
+            // Kunci pilihan radio agar tidak bisa diubah lagi
+            document.getElementById(`q${index}_true`).disabled = true;
+            document.getElementById(`q${index}_false`).disabled = true;
+
+            // Tampilkan pembahasan
+            expBox.style.display = "block";
+            if (userVal === item.ans) {
+                benar++;
+                expBox.classList.add("exp-correct");
+                rincianJawaban += `Soal ${index + 1}: BENAR\n`;
+            } else {
+                salah++;
+                expBox.classList.add("exp-wrong");
+                rincianJawaban += `Soal ${index + 1}: SALAH (Jawaban Siswa: ${userVal ? 'Benar' : 'Salah'} | Kunci: ${item.ans ? 'Benar' : 'Salah'})\n`;
+            }
+        });
+
+        // Hitung Skor Skala 100
+        const skorAkhir = Math.round((benar / soalData.length) * 100);
+
+        // Tampilkan Kotak Hasil
+        const resultBox = document.getElementById('result-box');
+        resultBox.style.display = "block";
+        document.getElementById('score-display').innerText = `${skorAkhir} / 100`;
+        document.getElementById('detail-display').innerHTML = `Siswa: <b>${nama}</b> (${kelas})<br>Jawaban Benar: <b>${benar}</b> | Jawaban Salah: <b>${salah}</b>`;
+        
+        // Nonaktifkan tombol submit
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Asesmen Selesai Dikerjakan";
+
+        // Gulir ke atas untuk melihat nilai
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Kirim hasil ke Email Guru via FormSubmit AJAX API
+        kirimKeEmailGuru(nama, kelas, skorAkhir, benar, salah, rincianJawaban);
+    });
+
+    function kirimKeEmailGuru(nama, kelas, skor, benar, salah, rincian) {
+        const statusEl = document.getElementById('email-status');
+        
+        if (EMAIL_GURU === "ganti.email.anda@gmail.com") {
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+            statusEl.innerText = "Gagal mengirim email: Guru belum mengganti alamat EMAIL_GURU pada kode.";
+            return;
+        }
+
+        fetch(`https://formsubmit.co/ajax/${EMAIL_GURU}`, {
+            method: "POST",
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                _subject: `Hasil Asesmen Matematika SMA - ${nama} (${kelas}) - Skor: ${skor}`,
+                Nama_Siswa: nama,
+                Kelas: kelas,
+                Skor_Akhir: `${skor} / 100`,
+                Statistik: `Benar: ${benar} dari 30 soal (Salah: ${salah})`,
+                Rincian_Per_Nomor: rincian
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            statusEl.style.background = "#dcfce7";
+            statusEl.style.color = "#166534";
+            statusEl.innerText = "✓ Rekap nilai berhasil terkirim otomatis ke email guru!";
+        })
+        .catch(error => {
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+            statusEl.innerText = "Terjadi kendala jaringan saat mengirim email. Silakan screenshot layar ini sebagai bukti.";
+        });
+    }
+</script>
+
+</body>
+</html>
